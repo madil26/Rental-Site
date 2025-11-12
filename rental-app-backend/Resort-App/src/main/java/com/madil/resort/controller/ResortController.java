@@ -2,7 +2,6 @@ package com.madil.resort.controller;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import com.madil.resort.model.Role;
 import com.madil.resort.model.User;
@@ -62,30 +61,17 @@ public class ResortController {
 
 
     @GetMapping("/results/{id}")
-    public ResponseEntity<List<ResortModel.Resort>> getResortsById(@PathVariable String id) {
-        List<ResortModel> resortDocumentsById = resortRepo.findAll();
-        if (!resortDocumentsById.isEmpty()) {
-            return ResponseEntity.ok().build();
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<ResortModel> getResortsById(@PathVariable Long id) {
+        Optional<ResortModel> resort = resortRepo.findById(id);
+        return resort.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping(value = {"/results", "/results/"})
-    public ResponseEntity<List<ResortModel.Resort>> getAllResorts() {
-        System.out.println("Received request for all documents");
-
-        List<ResortModel> allResortDocuments = resortRepo.findAll();
-
-        if (!allResortDocuments.isEmpty()) {
-            List<ResortModel.Resort> allResorts = allResortDocuments.stream()
-                    .flatMap(resortDocument -> resortDocument.getMyResort().stream())
-                    .collect(Collectors.toList());
-
+    public ResponseEntity<List<ResortModel>> getAllResorts() {
+        List<ResortModel> allResorts = resortRepo.findAll();
+        if (!allResorts.isEmpty()) {
             return ResponseEntity.ok(allResorts);
         }
-
-        System.out.println("No documents found");
         return ResponseEntity.notFound().build();
     }
 }
